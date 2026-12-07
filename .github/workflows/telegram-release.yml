@@ -1,0 +1,72 @@
+name: Post release to Telegram
+
+on:
+  release:
+    types: [published]
+  # post an earlier release by hand: Actions → Post release to Telegram → Run workflow
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v1.5.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  telegram:
+    # the same commits go to the LSPosed module repository: post only from this one
+    if: github.repository == 'AurelioMo/prismlock'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Build the message from CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          URL=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url -q .url)
+          TITLE=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name -q .name)
+          python3 .github/scripts/telegram_changelog.py "${TAG#v}" "$URL" "$TITLE" > message.html
+
+      - name: Post the changelog
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # topic of a forum group (Settings → Variables); empty posts to the group's general topic
+          THREAD: ${{ vars.TELEGRAM_THREAD_ID }}
+        run: |
+          curl -sS --fail-with-body "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --form-string "chat_id=${CHAT}" \
+            ${THREAD:+--form-string "message_thread_id=${THREAD}"} \
+            --form-string "parse_mode=HTML" \
+            --form-string "disable_web_page_preview=true" \
+            --form-string "text=$(cat message.html)" > /dev/null
+
+      - name: Post the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # topic of a forum group (Settings → Variables); empty posts to the group's general topic
+          THREAD: ${{ vars.TELEGRAM_THREAD_ID }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir apk
+          for apk in apk/*.apk; do
+            name=$(basename "$apk")
+            if [ "$(stat -c %s "$apk")" -le 52428800 ]; then
+              curl -sS --fail-with-body "https://api.telegram.org/bot${TOKEN}/sendDocument" \
+                --form-string "chat_id=${CHAT}" \
+                ${THREAD:+--form-string "message_thread_id=${THREAD}"} \
+                --form-string "caption=${name}" \
+                -F "document=@${apk}" > /dev/null
+            else
+              # bots may upload at most 50 MB: post the download link instead
+              curl -sS --fail-with-body "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+                --form-string "chat_id=${CHAT}" \
+                ${THREAD:+--form-string "message_thread_id=${THREAD}"} \
+                --form-string "text=Download ${name}: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${name}" > /dev/null
+            fi
+          done
