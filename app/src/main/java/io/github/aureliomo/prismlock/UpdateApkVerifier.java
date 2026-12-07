@@ -21,16 +21,21 @@ final class UpdateApkVerifier {
                 : PackageManager.GET_SIGNATURES;
         PackageInfo archive = manager.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
         if (archive == null) throw new IOException("The downloaded file is not a valid APK.");
-        if (!context.getPackageName().equals(archive.packageName)) {
+        PackageInfo installed = manager.getPackageInfo(context.getPackageName(), flags);
+        check(context.getPackageName(), archive.packageName, signer(installed), signer(archive),
+                versionCode(installed), versionCode(archive));
+    }
+
+    /** The trust decision, apart from PackageManager so it can be tested directly. */
+    static void check(String expectedPackage, String actualPackage, String expectedSigner, String actualSigner,
+            long installedVersion, long archiveVersion) throws IOException {
+        if (!expectedPackage.equals(actualPackage)) {
             throw new IOException("The downloaded APK belongs to another package.");
         }
-        PackageInfo installed = manager.getPackageInfo(context.getPackageName(), flags);
-        String expectedSigner = signer(installed);
-        String actualSigner = signer(archive);
         if (expectedSigner == null || !expectedSigner.equals(actualSigner)) {
             throw new IOException("The downloaded APK is not signed by the PrismLock release key.");
         }
-        if (versionCode(archive) <= versionCode(installed)) {
+        if (archiveVersion <= installedVersion) {
             throw new IOException("The downloaded release is not newer than the installed version.");
         }
     }

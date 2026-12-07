@@ -21,6 +21,7 @@ final class UpdateUi {
     private static final String UPDATE_CHANNEL = "updates";
     private static WeakReference<MainActivity> foreground = new WeakReference<>(null);
     private static Intent pendingConfirmation;
+    private static UpdateInstaller.Result pendingResult;
 
     private final MainActivity activity;
     private TextView updateDetail;
@@ -45,6 +46,11 @@ final class UpdateUi {
             UpdateChecker.Release release = pendingRelease;
             pendingRelease = null;
             offerUpdate(release);
+        }
+        if (pendingResult != null) {
+            UpdateInstaller.Result result = pendingResult;
+            pendingResult = null;
+            finishUpdate(result);
         }
         if (pendingConfirmation != null) {
             Intent confirmation = pendingConfirmation;
@@ -263,7 +269,17 @@ final class UpdateUi {
 
         @Override public void onFinished(UpdateInstaller.Result result) {
             UpdateUi ui = current();
-            if (ui != null) ui.finishUpdate(result);
+            if (ui == null) {
+                // The starting screen was rebuilt (rotation, theme): report to the open one,
+                // or keep the result until the app returns, so a permission request is not lost.
+                MainActivity visible = foreground.get();
+                if (visible == null || visible.isFinishing() || visible.isDestroyed()) {
+                    pendingResult = result;
+                    return;
+                }
+                ui = visible.updates;
+            }
+            ui.finishUpdate(result);
         }
     }
 

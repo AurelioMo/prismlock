@@ -64,6 +64,8 @@ final class ArtworkImports {
                 if (!SettingsStore.commitArtworkChange(prefs, editor -> editor.putString(slot + "_kind", kind))) {
                     throw new IllegalStateException("Could not save icon settings.");
                 }
+                // A slot holds one file: a former import of the other type is now unreachable.
+                new File(app.getFilesDir(), "custom_" + slot + "." + (png ? "json" : "png")).delete();
             } catch (Exception exception) {
                 error = "Could not import this icon: " + exception.getMessage();
             } finally {

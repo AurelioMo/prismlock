@@ -24,6 +24,9 @@ final class UpdateDownload {
         if (!directory.exists() && !directory.mkdirs()) {
             throw new IOException("Could not create the update directory.");
         }
+        // Installed releases are never reopened: drop them so each update does not keep ~50 MB.
+        File[] stale = directory.listFiles();
+        if (stale != null) for (File file : stale) file.delete();
         long expected = release.size;
         if (expected > MAX_APK_BYTES) throw new IOException("The update file is too large.");
         if (expected > 0 && directory.getUsableSpace() < expected * 2) {

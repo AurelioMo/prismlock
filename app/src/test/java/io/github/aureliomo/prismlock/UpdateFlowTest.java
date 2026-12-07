@@ -34,6 +34,9 @@ public class UpdateFlowTest {
         Field pending = UpdateUi.class.getDeclaredField("pendingConfirmation");
         pending.setAccessible(true);
         pending.set(null, null);
+        Field result = UpdateUi.class.getDeclaredField("pendingResult");
+        result.setAccessible(true);
+        result.set(null, null);
     }
 
     @Test public void permissionReturnResumesExactlyOnceAndSurvivesNewContext() throws Exception {
@@ -105,5 +108,41 @@ public class UpdateFlowTest {
             assertEquals("test.confirm.return",
                     Shadows.shadowOf(controller.get()).getNextStartedActivity().getAction());
         }
+    }
+
+    @Test public void permissionResultReachesScreenRebuiltDuringDownload() throws Exception {
+        UpdateInstaller.Callback callback;
+        try (org.robolectric.android.controller.ActivityController<MainActivity> first =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            callback = progressCallback(first.get().updates);
+        }
+        try (org.robolectric.android.controller.ActivityController<MainActivity> rotated =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            callback.onFinished(new UpdateInstaller.Result(false, "permission", true));
+            assertEquals(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Shadows.shadowOf(rotated.get()).getNextStartedActivity().getAction());
+        }
+    }
+
+    @Test public void permissionResultWaitsWhileNoScreenIsOpen() throws Exception {
+        UpdateInstaller.Callback callback;
+        try (org.robolectric.android.controller.ActivityController<MainActivity> first =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            callback = progressCallback(first.get().updates);
+            first.pause().stop().destroy();
+        }
+        callback.onFinished(new UpdateInstaller.Result(false, "permission", true));
+        try (org.robolectric.android.controller.ActivityController<MainActivity> reopened =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            assertEquals(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Shadows.shadowOf(reopened.get()).getNextStartedActivity().getAction());
+        }
+    }
+
+    private static UpdateInstaller.Callback progressCallback(UpdateUi ui) throws Exception {
+        Class<?> type = Class.forName(UpdateUi.class.getName() + "$ProgressCallback");
+        java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(UpdateUi.class);
+        constructor.setAccessible(true);
+        return (UpdateInstaller.Callback) constructor.newInstance(ui);
     }
 }

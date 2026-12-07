@@ -24,13 +24,14 @@ final class Catalog {
     /**
      * Prepared payloads are a pure function of (kind, tag, size): the bundled assets never
      * change at runtime. Re-parsing a 2.8MB composition on every settings change was the
-     * most expensive step of a refresh, so the current pair is kept. The cache is capped at
-     * two entries because this runs inside Samsung's biometrics process.
+     * most expensive step of a refresh, so the current selection is kept: icon, light and
+     * AOD variants plus the effect. Four entries cost no extra memory because RuntimeConfig
+     * already holds the same arrays; fewer would evict on every refresh.
      */
     private static final Map<String, byte[]> PREPARED = Collections.synchronizedMap(
             new LinkedHashMap<String, byte[]>(4, 0.75f, true) {
                 @Override protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
-                    return size() > 2;
+                    return size() > 4;
                 }
             });
 
@@ -116,7 +117,8 @@ final class Catalog {
 
     static byte[] selected(Context context, String kind, String tag, int size) throws Exception {
         String resolved = resolve(context, kind, tag);
-        String key = kind + ':' + resolved + ':' + size;
+        // Effects ignore the icon size (CatalogScale), so resizing must not re-parse them.
+        String key = kind + ':' + resolved + ':' + ("icons".equals(kind) ? size : 0);
         byte[] prepared = PREPARED.get(key);
         if (prepared != null) return prepared;
         JSONObject composition = new JSONObject(read(context, kind + "_" + resolved + ".json"));
