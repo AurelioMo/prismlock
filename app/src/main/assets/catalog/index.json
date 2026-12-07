@@ -1535,6 +1535,13 @@
           "label": "Style F"
         }
       ]
+    },
+    {
+      "tag": "wave",
+      "file": "animations_wave.json",
+      "frames": 25,
+      "terminal_frame": "generated-transparent",
+      "generated": "scripts/generate_wave.py"
     }
   ],
   "aliases": {
