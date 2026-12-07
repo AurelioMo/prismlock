@@ -60,6 +60,22 @@ final class SettingsScreen {
                         activity.recreate();
                     }).show();
         });
+        int tint = activity.preferences().getInt("icon_tint", 0);
+        int[] colors = {0, 0xFFFFFFFF, 0xFF000000, 0xFF1E88E5, 0xFFE53935};
+        String[] names = {activity.getString(R.string.settings_icon_color_original), activity.getString(R.string.settings_icon_color_white),
+                activity.getString(R.string.settings_icon_color_black), activity.getString(R.string.settings_icon_color_blue),
+                activity.getString(R.string.settings_icon_color_red)};
+        int chosen = -1;
+        for (int index = 0; index < colors.length; index++) if (colors[index] == tint) chosen = index;
+        int selectedColor = chosen;
+        screen.settingValue(fingerprint, R.string.settings_icon_color,
+                selectedColor >= 0 ? names[selectedColor] : String.format("#%06X", tint & 0xFFFFFF), () ->
+                new AlertDialog.Builder(activity).setTitle(activity.getString(R.string.settings_icon_color))
+                        .setSingleChoiceItems(names, selectedColor, (dialog, which) -> {
+                            SettingsStore.applyArtworkChange(activity.preferences(), editor -> editor.putInt("icon_tint", colors[which]));
+                            dialog.dismiss();
+                            activity.recreate();
+                        }).setNegativeButton(activity.getString(R.string.action_cancel), null).show());
         LinearLayout data = screen.group(settings, activity.getString(R.string.settings_collection));
         screen.settingAction(data, R.string.settings_custom_icons, activity.getString(R.string.settings_import_description), () ->
                 new AlertDialog.Builder(activity).setTitle(activity.getString(R.string.settings_custom_icons))

@@ -44,7 +44,7 @@ public class ConfigProvider extends ContentProvider {
         if (!"/cfg".equals(uri.getPath())) throw new IllegalArgumentException("Unknown path");
         Map<String, ?> snapshot = prefs().getAll();
         MatrixCursor cursor = new MatrixCursor(new String[]{
-                "size", "stroke10", "dark_kind", "light_kind", "ver", "enabled", "icon", "animation"});
+                "size", "stroke10", "dark_kind", "light_kind", "ver", "enabled", "icon", "animation", "icon_tint"});
         cursor.addRow(new Object[]{
                 value(snapshot, "size", Icons.DEF_SIZE),
                 value(snapshot, "stroke10", Icons.DEF_STROKE10),
@@ -53,7 +53,8 @@ public class ConfigProvider extends ContentProvider {
                 value(snapshot, "ver", 0L),
                 Boolean.TRUE.equals(value(snapshot, "enabled", true)) ? 1 : 0,
                 value(snapshot, "icon", ""),
-                value(snapshot, "animation", "")});
+                value(snapshot, "animation", ""),
+                value(snapshot, "icon_tint", 0)});
         return cursor;
     }
 

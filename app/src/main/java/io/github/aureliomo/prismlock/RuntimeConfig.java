@@ -45,12 +45,22 @@ final class RuntimeConfig {
     static RuntimeConfig create(long versionCode, int size, int stroke10, boolean enabled,
             String darkKind, String lightKind, byte[] darkData, byte[] lightData,
             byte[] icon, byte[] iconLight, byte[] iconAod, byte[] animation) {
+        return create(versionCode, size, stroke10, enabled, darkKind, lightKind, darkData, lightData,
+                icon, iconLight, iconAod, animation, 0);
+    }
+
+    /** {@code tint} is an ARGB icon color baked into every custom icon payload; 0 keeps original colors. */
+    static RuntimeConfig create(long versionCode, int size, int stroke10, boolean enabled,
+            String darkKind, String lightKind, byte[] darkData, byte[] lightData,
+            byte[] icon, byte[] iconLight, byte[] iconAod, byte[] animation, int tint) {
+        byte[] tinted = Icons.tint(icon, tint);
         return new RuntimeConfig(versionCode, size, stroke10, enabled,
                 darkKind == null ? "" : darkKind,
                 lightKind == null ? "" : lightKind,
-                payload(darkKind, darkData, size),
-                payload(lightKind, lightData, size),
-                icon, iconLight, iconAod, animation);
+                Icons.tint(payload(darkKind, darkData, size), tint),
+                Icons.tint(payload(lightKind, lightData, size), tint),
+                tinted, iconLight == icon ? tinted : Icons.tint(iconLight, tint),
+                iconAod == icon ? tinted : Icons.tint(iconAod, tint), animation);
     }
 
     /** PNG imports are wrapped in a Lottie document once per configuration change. */

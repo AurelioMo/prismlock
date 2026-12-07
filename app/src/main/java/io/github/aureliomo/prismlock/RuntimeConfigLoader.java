@@ -30,7 +30,8 @@ final class RuntimeConfigLoader {
         }
         if (effect != null && !effect.isEmpty()) animation = Catalog.selected(module, "animations", effect, size);
         return RuntimeConfig.create(version, size, stroke, true, dark, light,
-                imported(app, "dark", dark), imported(app, "light", light), icon, iconLight, iconAod, animation);
+                imported(app, "dark", dark), imported(app, "light", light), icon, iconLight, iconAod, animation,
+                cursor.getInt(8));
     }
 
     private static byte[] imported(Context app, String slot, String kind) throws Exception {

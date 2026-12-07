@@ -51,6 +51,8 @@ final class ArtworkPreview extends View {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextSize(activity.dp(13));
         textPaint.setTypeface(activity.catalogScreen.bodyTypeface());
+        int tint = "icons".equals(category) ? activity.preferences().getInt("icon_tint", 0) : 0;
+        imagePaint.setColorFilter(tint == 0 ? null : new android.graphics.PorterDuffColorFilter(tint, android.graphics.PorterDuff.Mode.SRC_ATOP));
         boolean lightTheme = !Appearance.isDark(activity);
         String tag = activity.preferences().getBoolean("enabled", true)
                 ? activity.preferences().getString("icons".equals(category) ? "icon" : "animation", "") : "";

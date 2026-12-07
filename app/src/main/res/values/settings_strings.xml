@@ -10,6 +10,12 @@
     <string name="settings_customization">Customization</string>
     <string name="settings_customize_description">Icons and touch effects on your lock screen.</string>
     <string name="settings_fingerprint_size">Fingerprint size</string>
+    <string name="settings_icon_color">Icon color</string>
+    <string name="settings_icon_color_original">Original</string>
+    <string name="settings_icon_color_white">White</string>
+    <string name="settings_icon_color_black">Black</string>
+    <string name="settings_icon_color_blue">Blue</string>
+    <string name="settings_icon_color_red">Red</string>
     <string name="action_done">Done</string>
     <string name="settings_collection">Your collection</string>
     <string name="settings_custom_icons">Custom icons</string>

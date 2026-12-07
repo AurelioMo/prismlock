@@ -136,6 +136,28 @@ public class ModernHookTest {
         filter(view.lottieDrawable, tint); assertSame(tint, view.lottieDrawable.callback);
     }
 
+    @Test public void configuredIconColorReachesDrawableAndNoneKeepsOriginal() throws Throwable {
+        ready(Hook.TARGET);
+        String icon = "{\"v\":\"5.9.1\",\"fr\":60,\"ip\":0,\"op\":60,\"w\":288,\"h\":288,"
+                + "\"assets\":[],\"layers\":[{\"ind\":1,\"ty\":4,\"nm\":\"shape\"}]}";
+        LottieAnimationView view = new LottieAnimationView(app);
+        String dark = "ic_fingerprint_dark_theme.json";
+        field("config").set(module, RuntimeConfig.create(1, 80, 26, true, "", "", null, null,
+                bytes(icon), bytes(icon), bytes(icon), null, 0));
+        icon(view, dark);
+        assertEquals(icon, view.shown);
+        field("config").set(module, RuntimeConfig.create(2, 80, 26, true, "", "", null, null,
+                bytes(icon), bytes(icon), bytes(icon), null, 0xFF102030));
+        icon(view, dark);
+        org.json.JSONArray layers = new org.json.JSONObject(view.shown).getJSONArray("layers");
+        assertEquals("prismlock_tint", layers.getJSONObject(0).getString("refId"));
+        assertEquals(1, layers.getJSONObject(1).getInt("tt"));
+        assertEquals("#102030", layers.getJSONObject(1).getString("sc"));
+        assertTrue(view.shown.contains("\"nm\":\"shape\""));
+        filter(view.lottieDrawable, new Object());
+        assertNull(view.lottieDrawable.callback);
+    }
+
     @Test public void enlargedGlowEscapesClippingAndStockRestoresParentFlags() throws Throwable {
         ready(Hook.TARGET);
         FrameLayout parent = new FrameLayout(app);
