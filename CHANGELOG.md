@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.1 - 2026-12-07
+
+- Add an icon color setting (**Settings → Fingerprint → Icon color**): Original, White, Black, Blue or Red recolors catalog and imported icons, glows included, for light wallpapers. ([#11](https://github.com/AurelioMo/prismlock/issues/11))
+- Add the Wave touch effect: an original water ripple of three soft rings with a white crest over cyan, generated from code, 0.8 seconds ending transparent. ([#9](https://github.com/AurelioMo/prismlock/issues/9))
+- Keep the selected icon, its light and AOD variants and the effect prepared together, so a settings change no longer re-parses all four inside Samsung's process.
+- Deliver the update result to the open screen, or hold it until the app returns, so rotating during a download no longer loses the install permission request.
+- Delete previously downloaded update APKs before a new download instead of keeping about 50 MB per release.
+- Remove an imported icon of the other file type once a new import is saved.
+- Add tests for the update trust checks, version comparison, the provider's caller check and update results across screen changes.
+
 ## 1.5.0 - 2026-11-27
 
 - Separate settings, catalog lists, update presentation, APK download and verification, and LSPosed configuration loading into focused components. ([PR #6](https://github.com/AurelioMo/prismlock/pull/6))
